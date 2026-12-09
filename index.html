@@ -1,0 +1,955 @@
+<title>Dharmi Kapadia — Nutrition Assessment</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #fafaf8;
+    --card: #ffffff;
+    --fg: #1a1a1a;
+    --fg-muted: #6b6b6b;
+    --accent: #25D366;
+    --accent-dark: #1da851;
+    --accent-light: #e8f9ee;
+    --border: #e8e8e5;
+    --input-bg: #f5f5f3;
+    --tag-bg: #f0f0ed;
+    --tag-active-bg: #25D366;
+    --tag-active-fg: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --warn: #e67e22;
+    --danger: #e74c3c;
+    --safe: #27ae60;
+    --info: #3498db;
+    --bar-bg: #e8e8e5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --fg: #e8e8e5;
+      --fg-muted: #8a8a8a;
+      --accent: #25D366;
+      --accent-dark: #2ee874;
+      --accent-light: #1a2e22;
+      --border: #2a2a2a;
+      --input-bg: #222222;
+      --tag-bg: #2a2a2a;
+      --tag-active-bg: #25D366;
+      --tag-active-fg: #0f0f0f;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+      --warn: #f0932b;
+      --danger: #eb4d4b;
+      --safe: #2ecc71;
+      --info: #74b9ff;
+      --bar-bg: #2a2a2a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f0f0f;
+    --card: #1a1a1a;
+    --fg: #e8e8e5;
+    --fg-muted: #8a8a8a;
+    --accent: #25D366;
+    --accent-dark: #2ee874;
+    --accent-light: #1a2e22;
+    --border: #2a2a2a;
+    --input-bg: #222222;
+    --tag-bg: #2a2a2a;
+    --tag-active-bg: #25D366;
+    --tag-active-fg: #0f0f0f;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+    --warn: #f0932b;
+    --danger: #eb4d4b;
+    --safe: #2ecc71;
+    --info: #74b9ff;
+    --bar-bg: #2a2a2a;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px;
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    box-sizing: border-box;
+  }
+
+  .container { width: 100%; max-width: 440px; }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px; font-size: 32px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.6rem; font-weight: 400; margin: 0 0 6px; text-wrap: balance;
+  }
+  .header p {
+    color: var(--fg-muted); font-size: 0.9rem; margin: 0; line-height: 1.5;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 24px; margin-bottom: 16px;
+  }
+
+  label, .label {
+    display: block; font-size: 0.8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--fg-muted); margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-size: 1rem; font-weight: 600; color: var(--fg);
+    margin-bottom: 14px; line-height: 1.4;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--input-bg); color: var(--fg);
+    font-family: inherit; font-size: 1rem;
+    box-sizing: border-box; outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--fg-muted); opacity: 0.6; }
+  select { appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b6b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .goals { display: flex; flex-wrap: wrap; gap: 8px; }
+  .goal-tag {
+    padding: 8px 14px; border-radius: 20px; background: var(--tag-bg);
+    color: var(--fg); font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; border: 1.5px solid transparent;
+    transition: all 0.15s; user-select: none; -webkit-user-select: none;
+  }
+  .goal-tag:hover { border-color: var(--accent); }
+  .goal-tag.active {
+    background: var(--tag-active-bg); color: var(--tag-active-fg);
+    border-color: var(--tag-active-bg);
+  }
+
+  .option-btn {
+    display: block; width: 100%; padding: 12px 16px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--card); color: var(--fg);
+    font-family: inherit; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; text-align: left; transition: all 0.15s;
+    margin-bottom: 8px;
+  }
+  .option-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .option-btn.selected {
+    border-color: var(--accent); background: var(--accent-light);
+    font-weight: 600;
+  }
+  .option-btn:last-child { margin-bottom: 0; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; padding: 14px;
+    border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s; box-shadow: var(--shadow-lg);
+  }
+  .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn.secondary {
+    background: var(--tag-bg); color: var(--fg); box-shadow: none;
+  }
+  .btn.secondary:hover { background: var(--border); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-row .btn { flex: 1; }
+
+  .progress-bar {
+    display: flex; gap: 4px; margin-bottom: 20px;
+  }
+  .progress-bar .step {
+    flex: 1; height: 4px; border-radius: 2px; background: var(--bar-bg);
+    transition: background 0.3s;
+  }
+  .progress-bar .step.done { background: var(--accent); }
+  .progress-bar .step.active {
+    background: linear-gradient(90deg, var(--accent) 50%, var(--bar-bg) 50%);
+  }
+
+  .result-box {
+    border-radius: var(--radius); padding: 20px; text-align: center;
+    margin-bottom: 16px;
+  }
+  .result-box.safe { background: #e8f9ee; border: 1.5px solid var(--safe); }
+  .result-box.warn { background: #fef3e2; border: 1.5px solid var(--warn); }
+  .result-box.danger { background: #fde8e8; border: 1.5px solid var(--danger); }
+  .result-box.info { background: #e8f0fe; border: 1.5px solid var(--info); }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .result-box.safe { background: #132a1c; }
+    :root:not([data-theme="light"]) .result-box.warn { background: #2a2010; }
+    :root:not([data-theme="light"]) .result-box.danger { background: #2a1212; }
+    :root:not([data-theme="light"]) .result-box.info { background: #121a2a; }
+  }
+  :root[data-theme="dark"] .result-box.safe { background: #132a1c; }
+  :root[data-theme="dark"] .result-box.warn { background: #2a2010; }
+  :root[data-theme="dark"] .result-box.danger { background: #2a1212; }
+  :root[data-theme="dark"] .result-box.info { background: #121a2a; }
+
+  .result-score {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 2.4rem; font-weight: 700; line-height: 1;
+  }
+  .result-label {
+    font-size: 0.95rem; font-weight: 600; margin-top: 6px;
+  }
+  .result-desc {
+    font-size: 0.85rem; color: var(--fg-muted); margin-top: 8px; line-height: 1.5;
+  }
+
+  .gauge-wrap {
+    width: 100%; height: 10px; border-radius: 5px; background: var(--bar-bg);
+    margin-top: 14px; overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%; border-radius: 5px; transition: width 0.6s ease-out;
+  }
+
+  .send-btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; padding: 16px;
+    border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s; box-shadow: var(--shadow-lg); margin-top: 16px;
+  }
+  .send-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .send-btn:active { transform: translateY(0); }
+  .send-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .key { color: var(--fg-muted); }
+  .summary-row .val { font-weight: 600; text-align: right; max-width: 60%; }
+
+  .footer {
+    text-align: center; color: var(--fg-muted);
+    font-size: 0.75rem; margin-top: 24px; line-height: 1.5;
+  }
+
+  .section + .section { margin-top: 20px; }
+
+  [hidden] { display: none !important; }
+
+  .fade-in { animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="container">
+  <div class="header">
+    <div class="icon">🥗</div>
+    <h1>Chat with Dt. Dharmi Kapadia</h1>
+    <p id="headerSub">Take a quick health assessment and connect on WhatsApp</p>
+  </div>
+
+  <!-- STEP 1: Name + Goal -->
+  <div id="step1" class="fade-in">
+    <div class="progress-bar"><div class="step active"></div><div class="step"></div><div class="step"></div><div class="step"></div></div>
+    <div class="card">
+      <div class="section">
+        <label for="nameInput">Your Name</label>
+        <input type="text" id="nameInput" placeholder="e.g. Priya Sharma" autocomplete="name">
+      </div>
+      <div class="section">
+        <label for="phoneInput">Your Phone Number</label>
+        <input type="text" id="phoneInput" placeholder="e.g. 98765 43210" autocomplete="tel" inputmode="tel">
+      </div>
+      <div class="section">
+        <label>I'm looking for help with</label>
+        <div class="goals" id="goals"></div>
+      </div>
+    </div>
+    <button class="btn" id="step1Next" disabled>Next</button>
+  </div>
+
+  <!-- STEP 2: Goal-specific questions -->
+  <div id="step2" hidden class="fade-in">
+    <div class="progress-bar"><div class="step done"></div><div class="step active"></div><div class="step"></div><div class="step"></div></div>
+    <div class="card" id="questionsCard"></div>
+    <div class="btn-row">
+      <button class="btn secondary" id="step2Back">Back</button>
+      <button class="btn" id="step2Next" disabled>Next</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Assessment test -->
+  <div id="step3" hidden class="fade-in">
+    <div class="progress-bar"><div class="step done"></div><div class="step done"></div><div class="step active"></div><div class="step"></div></div>
+    <div class="card" id="testCard"></div>
+    <div class="btn-row">
+      <button class="btn secondary" id="step3Back">Back</button>
+      <button class="btn" id="step3Submit">See My Results</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Results + WhatsApp -->
+  <div id="step4" hidden class="fade-in">
+    <div class="progress-bar"><div class="step done"></div><div class="step done"></div><div class="step done"></div><div class="step done"></div></div>
+    <div id="resultArea"></div>
+    <div class="card">
+      <label>Your Summary</label>
+      <div id="summaryRows"></div>
+    </div>
+    <button class="send-btn" id="sendBtn">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Send on WhatsApp
+    </button>
+    <div class="footer">
+      Clicking the button opens WhatsApp with a pre-filled message including your assessment results.<br>
+      You can review and edit it before sending.
+    </div>
+  </div>
+</div>
+
+<script>
+const PHONE = '919821453146';
+
+const GOALS = {
+  'Weight Loss': {
+    emoji: '⚖️',
+    questions: [
+      { id: 'wl_current', text: 'What is your current weight (in kg)?', type: 'number', placeholder: 'e.g. 78' },
+      { id: 'wl_height', text: 'What is your height (in cm)?', type: 'number', placeholder: 'e.g. 165' },
+      { id: 'wl_age', text: 'Your age?', type: 'number', placeholder: 'e.g. 32' },
+      { id: 'wl_tried', text: 'What have you tried so far?', type: 'select', options: ['Nothing yet', 'Dieting on my own', 'Gym / exercise only', 'Dietitian / nutritionist', 'Fad diets (keto, GM, intermittent fasting)', 'Weight loss supplements'] },
+      { id: 'wl_duration', text: 'How long have you been trying to lose weight?', type: 'select', options: ['Just getting started', 'Less than 3 months', '3 to 6 months', '6 months to 1 year', 'More than 1 year'] }
+    ],
+    test: {
+      title: 'Body Composition Check',
+      subtitle: 'Answer these quick questions for a body fat estimate',
+      questions: [
+        { id: 't_waist', text: 'Your waist measurement (inches, at navel level)?', type: 'number', placeholder: 'e.g. 34' },
+        { id: 't_activity', text: 'How active are you on a typical day?', type: 'select', options: ['Mostly sitting (desk job, little movement)', 'Light activity (some walking, light chores)', 'Moderate (regular walks, light exercise 2-3x/week)', 'Active (exercise 4-5x/week)', 'Very active (daily intense workouts or physical job)'] },
+        { id: 't_sleep', text: 'How many hours of sleep do you usually get?', type: 'select', options: ['Less than 5 hours', '5 to 6 hours', '6 to 7 hours', '7 to 8 hours', 'More than 8 hours'] },
+        { id: 't_meals', text: 'How many meals do you eat per day (including snacks)?', type: 'select', options: ['1 to 2', '3 (regular meals)', '4 to 5 (meals + snacks)', '6 or more (frequent eating)'] }
+      ],
+      calc(answers, qa) {
+        const w = parseFloat(qa.wl_current);
+        const h = parseFloat(qa.wl_height) / 100;
+        if (!w || !h) return { score: 0, label: 'Incomplete', level: 'info', desc: 'Please fill in your weight and height.' };
+        const bmi = w / (h * h);
+        const waist = parseFloat(answers.t_waist) || 0;
+        const actIdx = ['Mostly sitting (desk job, little movement)','Light activity (some walking, light chores)','Moderate (regular walks, light exercise 2-3x/week)','Active (exercise 4-5x/week)','Very active (daily intense workouts or physical job)'].indexOf(answers.t_activity);
+        const sleepIdx = ['Less than 5 hours','5 to 6 hours','6 to 7 hours','7 to 8 hours','More than 8 hours'].indexOf(answers.t_sleep);
+
+        let risk = 0;
+        if (bmi >= 30) risk += 3; else if (bmi >= 27) risk += 2; else if (bmi >= 25) risk += 1;
+        if (waist > 40) risk += 2; else if (waist > 35) risk += 1;
+        if (actIdx <= 1) risk += 1;
+        if (sleepIdx <= 1) risk += 1;
+
+        const pct = Math.min(100, Math.round((risk / 7) * 100));
+        let level, label, desc;
+        if (risk <= 1) { level = 'safe'; label = 'Low Risk'; desc = `Your BMI is ${bmi.toFixed(1)}. You're in a relatively healthy range. A nutritionist can help you optimise further.`; }
+        else if (risk <= 3) { level = 'warn'; label = 'Moderate Risk'; desc = `Your BMI is ${bmi.toFixed(1)}. There are a few areas to work on. Structured guidance from a nutritionist can make a real difference here.`; }
+        else { level = 'danger'; label = 'Needs Attention'; desc = `Your BMI is ${bmi.toFixed(1)}${waist > 35 ? ', and your waist measurement suggests higher visceral fat' : ''}. Professional nutritional guidance is strongly recommended.`; }
+
+        return { score: bmi.toFixed(1), unit: 'BMI', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Weight Gain': {
+    emoji: '💪',
+    questions: [
+      { id: 'wg_current', text: 'What is your current weight (in kg)?', type: 'number', placeholder: 'e.g. 52' },
+      { id: 'wg_height', text: 'What is your height (in cm)?', type: 'number', placeholder: 'e.g. 170' },
+      { id: 'wg_age', text: 'Your age?', type: 'number', placeholder: 'e.g. 24' },
+      { id: 'wg_appetite', text: 'How would you describe your appetite?', type: 'select', options: ['Very low (I often skip meals)', 'Low (I eat small portions)', 'Normal (3 meals but I don\'t gain)', 'Good (I eat well but still can\'t gain)'] },
+      { id: 'wg_goal', text: 'What is your goal?', type: 'select', options: ['Gain muscle mass', 'Increase overall body weight', 'Recover from illness/surgery', 'Improve energy and stamina', 'Build a healthier physique'] }
+    ],
+    test: {
+      title: 'Underweight Risk Check',
+      subtitle: 'Let\'s understand your current nutritional status',
+      questions: [
+        { id: 't_energy', text: 'Do you feel tired or low on energy most days?', type: 'select', options: ['Rarely', 'Sometimes', 'Often', 'Almost always'] },
+        { id: 't_meals_skip', text: 'How often do you skip meals in a week?', type: 'select', options: ['Never', '1 to 2 times', '3 to 5 times', 'Almost daily'] },
+        { id: 't_protein', text: 'How often do you eat protein-rich food (dal, eggs, chicken, paneer, legumes)?', type: 'select', options: ['Every meal', 'Once a day', 'A few times a week', 'Rarely'] },
+        { id: 't_digestion', text: 'Do you experience bloating, acidity, or poor digestion?', type: 'select', options: ['Rarely', 'Sometimes', 'Often', 'After almost every meal'] }
+      ],
+      calc(answers, qa) {
+        const w = parseFloat(qa.wg_current);
+        const h = parseFloat(qa.wg_height) / 100;
+        if (!w || !h) return { score: 0, label: 'Incomplete', level: 'info', desc: 'Please fill in your weight and height.' };
+        const bmi = w / (h * h);
+
+        let risk = 0;
+        if (bmi < 16) risk += 3; else if (bmi < 17) risk += 2; else if (bmi < 18.5) risk += 1;
+        const opts = { t_energy: [0,1,2,3], t_meals_skip: [0,1,2,3], t_protein: [0,1,2,3], t_digestion: [0,1,2,3] };
+        for (const [k, scores] of Object.entries(opts)) {
+          const idx = answers[k] ? (typeof answers[k] === 'string' ? (['Rarely','Sometimes','Often','Almost always','Never','1 to 2 times','3 to 5 times','Almost daily','Every meal','Once a day','A few times a week','After almost every meal'].indexOf(answers[k]) % 4) : 0) : 0;
+          risk += [0,1,2,3][Math.max(0, idx)];
+        }
+
+        const pct = Math.min(100, Math.round((risk / 15) * 100));
+        let level, label, desc;
+        if (bmi >= 18.5) { level = 'safe'; label = 'Normal Weight Range'; desc = `Your BMI is ${bmi.toFixed(1)}, which is in the normal range. A nutritionist can help you gain lean mass through a structured diet plan.`; }
+        else if (bmi >= 17) { level = 'warn'; label = 'Mildly Underweight'; desc = `Your BMI is ${bmi.toFixed(1)}. You're slightly below the healthy range. A proper meal plan with the right macros can help you gain steadily.`; }
+        else { level = 'danger'; label = 'Significantly Underweight'; desc = `Your BMI is ${bmi.toFixed(1)}. This is well below healthy range. Professional nutritional guidance is important to gain weight safely.`; }
+
+        return { score: bmi.toFixed(1), unit: 'BMI', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Teenage Nutrition': {
+    emoji: '🧒',
+    questions: [
+      { id: 'tn_child_age', text: 'How old is the child?', type: 'number', placeholder: 'e.g. 14' },
+      { id: 'tn_gender', text: 'Gender of the child?', type: 'select', options: ['Male', 'Female'] },
+      { id: 'tn_concern', text: 'What is your main concern?', type: 'select', options: ['Overweight / obesity', 'Underweight / picky eating', 'Junk food habits', 'Low energy / focus in school', 'Growth and development', 'Sports performance'] },
+      { id: 'tn_eating', text: 'How would you describe their eating habits?', type: 'select', options: ['Mostly home-cooked meals', 'Mix of home and outside food', 'Mostly outside / packaged food', 'Very picky eater, limited foods'] },
+      { id: 'tn_screen', text: 'Average daily screen time (hours)?', type: 'select', options: ['Less than 1 hour', '1 to 2 hours', '2 to 4 hours', '4 to 6 hours', 'More than 6 hours'] }
+    ],
+    test: {
+      title: 'Teen Health Habits Score',
+      subtitle: 'Answer for your child to understand their current habits',
+      questions: [
+        { id: 't_breakfast', text: 'Does the child eat breakfast every day?', type: 'select', options: ['Yes, always', 'Most days', 'Sometimes', 'Rarely or never'] },
+        { id: 't_sugary', text: 'How often do they consume sugary drinks (cola, packaged juice, energy drinks)?', type: 'select', options: ['Rarely / never', 'Once or twice a week', 'Almost daily', 'Multiple times a day'] },
+        { id: 't_physical', text: 'How much physical activity do they get daily?', type: 'select', options: ['More than 60 minutes', '30 to 60 minutes', '15 to 30 minutes', 'Very little / none'] },
+        { id: 't_sleep_teen', text: 'How many hours of sleep do they get?', type: 'select', options: ['8 or more hours', '7 to 8 hours', '6 to 7 hours', 'Less than 6 hours'] },
+        { id: 't_veggies', text: 'How many servings of fruits/vegetables per day?', type: 'select', options: ['3 or more', '1 to 2', 'Less than 1', 'Almost none'] }
+      ],
+      calc(answers) {
+        const scoreMap = {
+          t_breakfast: [0,1,2,3], t_sugary: [0,1,2,3],
+          t_physical: [0,1,2,3], t_sleep_teen: [0,1,2,3], t_veggies: [0,1,2,3]
+        };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const opts = { t_breakfast: ['Yes, always','Most days','Sometimes','Rarely or never'], t_sugary: ['Rarely / never','Once or twice a week','Almost daily','Multiple times a day'], t_physical: ['More than 60 minutes','30 to 60 minutes','15 to 30 minutes','Very little / none'], t_sleep_teen: ['8 or more hours','7 to 8 hours','6 to 7 hours','Less than 6 hours'], t_veggies: ['3 or more','1 to 2','Less than 1','Almost none'] };
+          const idx = opts[k].indexOf(answers[k]);
+          if (idx >= 0) total += scores[idx];
+        }
+        const max = 15;
+        const pct = Math.round((total / max) * 100);
+        const out = 10 - Math.round((total / max) * 10);
+        let level, label, desc;
+        if (total <= 4) { level = 'safe'; label = 'Healthy Habits'; desc = 'Your child has relatively good habits. A nutritionist can fine-tune their diet for optimal growth and performance.'; }
+        else if (total <= 8) { level = 'warn'; label = 'Needs Improvement'; desc = 'There are gaps in your child\'s nutrition and activity habits. Early intervention by a nutritionist can set them on a healthier path.'; }
+        else { level = 'danger'; label = 'Needs Attention'; desc = 'Multiple areas need improvement. A structured nutrition plan is important at this age to support healthy growth and prevent long-term issues.'; }
+
+        return { score: `${out}/10`, unit: 'Health Score', pct: 100 - pct, level, label, desc };
+      }
+    }
+  },
+
+  'PCOS / Hormonal Health': {
+    emoji: '🌸',
+    questions: [
+      { id: 'pc_age', text: 'Your age?', type: 'number', placeholder: 'e.g. 28' },
+      { id: 'pc_diagnosed', text: 'Have you been diagnosed with PCOS or a hormonal condition?', type: 'select', options: ['Yes, diagnosed by a doctor', 'Suspected but not confirmed', 'No, but I have symptoms', 'Not sure'] },
+      { id: 'pc_symptoms', text: 'Which symptoms bother you the most?', type: 'select', options: ['Irregular periods', 'Weight gain (especially around the belly)', 'Acne or skin issues', 'Hair thinning or excess facial hair', 'Mood swings, anxiety, or fatigue', 'Difficulty conceiving'] },
+      { id: 'pc_cycle', text: 'How regular is your menstrual cycle?', type: 'select', options: ['Regular (25 to 35 days)', 'Slightly irregular (35 to 45 days)', 'Very irregular (more than 45 days or skipped months)', 'No period for 3+ months'] },
+      { id: 'pc_meds', text: 'Are you currently on any medication?', type: 'select', options: ['No medication', 'Birth control pills', 'Metformin', 'Thyroid medication', 'Other hormonal medication', 'Supplements only'] }
+    ],
+    test: {
+      title: 'PCOS Symptom Score',
+      subtitle: 'Rate these symptoms to understand your hormonal health',
+      questions: [
+        { id: 't_bloating', text: 'Do you experience bloating or water retention?', type: 'select', options: ['Rarely', 'Around my period', 'Frequently', 'Almost always'] },
+        { id: 't_cravings', text: 'Do you get intense sugar or carb cravings?', type: 'select', options: ['Rarely', 'Sometimes', 'Often', 'Daily / constant'] },
+        { id: 't_energy_pc', text: 'Do you experience energy crashes during the day?', type: 'select', options: ['Rarely', 'Once in a while', 'Most days', 'Multiple times daily'] },
+        { id: 't_skin', text: 'How is your skin health (acne, darkening, skin tags)?', type: 'select', options: ['Clear skin', 'Occasional breakouts', 'Persistent acne', 'Acne + darkened patches or skin tags'] },
+        { id: 't_stress', text: 'How would you rate your stress levels?', type: 'select', options: ['Low and manageable', 'Moderate', 'High', 'Overwhelming'] }
+      ],
+      calc(answers) {
+        const scoreMap = { t_bloating: [0,1,2,3], t_cravings: [0,1,2,3], t_energy_pc: [0,1,2,3], t_skin: [0,1,2,3], t_stress: [0,1,2,3] };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const idx = scores.length; // just use position
+          const allOpts = {
+            t_bloating: ['Rarely','Around my period','Frequently','Almost always'],
+            t_cravings: ['Rarely','Sometimes','Often','Daily / constant'],
+            t_energy_pc: ['Rarely','Once in a while','Most days','Multiple times daily'],
+            t_skin: ['Clear skin','Occasional breakouts','Persistent acne','Acne + darkened patches or skin tags'],
+            t_stress: ['Low and manageable','Moderate','High','Overwhelming']
+          };
+          const i = allOpts[k].indexOf(answers[k]);
+          if (i >= 0) total += scores[i];
+        }
+        const pct = Math.round((total / 15) * 100);
+        let level, label, desc;
+        if (total <= 4) { level = 'safe'; label = 'Mild Symptoms'; desc = 'Your symptoms are relatively mild. Nutrition-based management can help you stay ahead and prevent escalation.'; }
+        else if (total <= 9) { level = 'warn'; label = 'Moderate Symptoms'; desc = 'You\'re experiencing several hormonal symptoms. The right nutrition plan can significantly reduce these and improve your cycle regularity.'; }
+        else { level = 'danger'; label = 'Significant Symptoms'; desc = 'Your symptom load is high. A structured nutrition intervention alongside your medical treatment can bring meaningful relief.'; }
+
+        return { score: `${total}/15`, unit: 'Symptom Score', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Diabetes Management': {
+    emoji: '🩸',
+    questions: [
+      { id: 'db_type', text: 'What type of diabetes do you have?', type: 'select', options: ['Type 2 Diabetes', 'Type 1 Diabetes', 'Pre-diabetic (borderline)', 'Gestational diabetes', 'Not sure / recently diagnosed'] },
+      { id: 'db_age', text: 'Your age?', type: 'number', placeholder: 'e.g. 48' },
+      { id: 'db_hba1c', text: 'Do you know your last HbA1c level?', type: 'select', options: ['Below 5.7% (normal)', '5.7% to 6.4% (pre-diabetic)', '6.5% to 7.5%', '7.5% to 9%', 'Above 9%', 'I don\'t know'] },
+      { id: 'db_meds', text: 'Are you on medication?', type: 'select', options: ['No medication', 'Metformin only', 'Multiple oral medications', 'Insulin', 'Insulin + oral medication'] },
+      { id: 'db_diet', text: 'How would you describe your current diet?', type: 'select', options: ['No specific diet plan', 'Trying to avoid sugar', 'Following a diet plan (loosely)', 'Strict diet plan from a nutritionist', 'Confused about what to eat'] }
+    ],
+    test: {
+      title: 'Diabetes Lifestyle Risk Check',
+      subtitle: 'Assess how your daily habits affect your blood sugar',
+      questions: [
+        { id: 't_sugar_intake', text: 'How often do you consume sweets, mithai, or sugary foods?', type: 'select', options: ['Rarely / never', 'Once or twice a week', 'Most days', 'Daily / multiple times'] },
+        { id: 't_white_carbs', text: 'How often do you eat white rice, maida, or white bread?', type: 'select', options: ['Rarely', 'A few times a week', 'Daily (1 meal)', 'Daily (2+ meals)'] },
+        { id: 't_walking', text: 'Do you walk or exercise regularly?', type: 'select', options: ['30+ minutes daily', 'A few times a week', 'Occasionally', 'Almost never'] },
+        { id: 't_monitoring', text: 'How often do you check your blood sugar?', type: 'select', options: ['Daily or as prescribed', 'Weekly', 'Once a month', 'Rarely / never'] }
+      ],
+      calc(answers) {
+        const scoreMap = { t_sugar_intake: [0,1,2,3], t_white_carbs: [0,1,2,3], t_walking: [0,1,2,3], t_monitoring: [0,1,2,3] };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const allOpts = {
+            t_sugar_intake: ['Rarely / never','Once or twice a week','Most days','Daily / multiple times'],
+            t_white_carbs: ['Rarely','A few times a week','Daily (1 meal)','Daily (2+ meals)'],
+            t_walking: ['30+ minutes daily','A few times a week','Occasionally','Almost never'],
+            t_monitoring: ['Daily or as prescribed','Weekly','Once a month','Rarely / never']
+          };
+          const i = allOpts[k].indexOf(answers[k]);
+          if (i >= 0) total += scores[i];
+        }
+        const pct = Math.round((total / 12) * 100);
+        let level, label, desc;
+        if (total <= 3) { level = 'safe'; label = 'Well Managed'; desc = 'Your lifestyle habits support good blood sugar control. A nutritionist can help optimise your diet further for even better results.'; }
+        else if (total <= 7) { level = 'warn'; label = 'Needs Improvement'; desc = 'Some of your daily habits may be spiking your blood sugar. A tailored meal plan can help you bring your levels under control.'; }
+        else { level = 'danger'; label = 'High Risk Habits'; desc = 'Your current lifestyle significantly impacts your blood sugar. Professional dietary guidance is essential to prevent complications.'; }
+
+        return { score: `${total}/12`, unit: 'Risk Score', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Sports Nutrition': {
+    emoji: '🏋️',
+    questions: [
+      { id: 'sp_sport', text: 'What sport or activity do you do?', type: 'text', placeholder: 'e.g. Cricket, Gym, Running, Swimming' },
+      { id: 'sp_freq', text: 'How often do you train?', type: 'select', options: ['1 to 2 times a week', '3 to 4 times a week', '5 to 6 times a week', 'Daily / twice a day'] },
+      { id: 'sp_goal', text: 'Your primary fitness goal?', type: 'select', options: ['Build muscle / bulk', 'Lose fat / get lean', 'Improve performance and stamina', 'Recover from an injury', 'Competition preparation'] },
+      { id: 'sp_diet_now', text: 'Do you currently follow a diet plan?', type: 'select', options: ['No, I eat whatever', 'I try to eat clean', 'High protein diet on my own', 'Working with a trainer but no diet plan', 'Have a diet plan from a nutritionist'] },
+      { id: 'sp_supps', text: 'Do you use supplements?', type: 'select', options: ['None', 'Protein powder only', 'Protein + creatine', 'Multiple supplements', 'Not sure what to take'] }
+    ],
+    test: {
+      title: 'Sports Nutrition Readiness',
+      subtitle: 'Check if your fuel matches your training',
+      questions: [
+        { id: 't_pre', text: 'Do you eat a proper meal before training?', type: 'select', options: ['Always, timed well', 'Usually', 'Sometimes / random', 'Often train on empty stomach'] },
+        { id: 't_post', text: 'Do you eat within 30 to 60 minutes after training?', type: 'select', options: ['Always', 'Most of the time', 'Sometimes', 'Rarely'] },
+        { id: 't_hydration', text: 'How much water do you drink daily?', type: 'select', options: ['3+ litres', '2 to 3 litres', '1 to 2 litres', 'Less than 1 litre'] },
+        { id: 't_recovery', text: 'How well do you recover between sessions?', type: 'select', options: ['Feel fresh and ready', 'Mostly fine', 'Often sore or tired', 'Constantly fatigued'] }
+      ],
+      calc(answers) {
+        const scoreMap = { t_pre: [0,1,2,3], t_post: [0,1,2,3], t_hydration: [0,1,2,3], t_recovery: [0,1,2,3] };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const allOpts = {
+            t_pre: ['Always, timed well','Usually','Sometimes / random','Often train on empty stomach'],
+            t_post: ['Always','Most of the time','Sometimes','Rarely'],
+            t_hydration: ['3+ litres','2 to 3 litres','1 to 2 litres','Less than 1 litre'],
+            t_recovery: ['Feel fresh and ready','Mostly fine','Often sore or tired','Constantly fatigued']
+          };
+          const i = allOpts[k].indexOf(answers[k]);
+          if (i >= 0) total += scores[i];
+        }
+        const readiness = 10 - Math.round((total / 12) * 10);
+        const pct = Math.round((1 - total / 12) * 100);
+        let level, label, desc;
+        if (total <= 3) { level = 'safe'; label = 'Well Fuelled'; desc = 'Your nutrition timing and habits support your training well. A sports nutritionist can help you dial in the details for peak performance.'; }
+        else if (total <= 7) { level = 'warn'; label = 'Gaps in Fuelling'; desc = 'You\'re training hard but your nutrition isn\'t keeping up. A structured sports diet plan can unlock better results from the same effort.'; }
+        else { level = 'danger'; label = 'Under-Fuelled'; desc = 'Your training is significantly ahead of your nutrition. This limits your gains and increases injury risk. A sports nutrition plan is essential.'; }
+
+        return { score: `${readiness}/10`, unit: 'Readiness Score', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Gut Health': {
+    emoji: '🫃',
+    questions: [
+      { id: 'gh_main', text: 'What is your main gut issue?', type: 'select', options: ['Bloating', 'Acidity / acid reflux', 'Constipation', 'Diarrhoea / loose motions', 'IBS (diagnosed)', 'General discomfort after eating'] },
+      { id: 'gh_duration', text: 'How long have you been experiencing this?', type: 'select', options: ['Less than 1 month', '1 to 3 months', '3 to 6 months', '6 months to 1 year', 'More than 1 year'] },
+      { id: 'gh_triggers', text: 'Do you notice any food triggers?', type: 'select', options: ['Yes, specific foods trigger it', 'Sometimes but not sure which foods', 'No clear triggers', 'Everything seems to cause issues'] },
+      { id: 'gh_stress', text: 'Do your symptoms get worse with stress?', type: 'select', options: ['No connection', 'Slightly worse', 'Definitely worse', 'Stress is the main trigger'] },
+      { id: 'gh_treated', text: 'Have you consulted a doctor for this?', type: 'select', options: ['No', 'Yes, on medication currently', 'Yes, but it didn\'t help much', 'Yes, doctor said to manage with diet'] }
+    ],
+    test: {
+      title: 'Gut Health Score',
+      subtitle: 'Rate these symptoms over the last 2 weeks',
+      questions: [
+        { id: 't_bloat_freq', text: 'How often do you feel bloated?', type: 'select', options: ['Rarely / never', '1 to 2 times a week', 'Most days', 'After every meal'] },
+        { id: 't_bowel', text: 'How regular are your bowel movements?', type: 'select', options: ['Daily, normal', 'Daily but inconsistent', 'Every 2 to 3 days', 'Very irregular or painful'] },
+        { id: 't_post_meal', text: 'How do you feel after a typical meal?', type: 'select', options: ['Comfortable and energised', 'Slightly heavy', 'Uncomfortable or gassy', 'Need to lie down / significant discomfort'] },
+        { id: 't_food_variety', text: 'How many foods do you currently avoid due to gut issues?', type: 'select', options: ['None', '1 to 3 foods', '4 to 8 foods', 'Large list / very restricted diet'] }
+      ],
+      calc(answers) {
+        const scoreMap = { t_bloat_freq: [0,1,2,3], t_bowel: [0,1,2,3], t_post_meal: [0,1,2,3], t_food_variety: [0,1,2,3] };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const allOpts = {
+            t_bloat_freq: ['Rarely / never','1 to 2 times a week','Most days','After every meal'],
+            t_bowel: ['Daily, normal','Daily but inconsistent','Every 2 to 3 days','Very irregular or painful'],
+            t_post_meal: ['Comfortable and energised','Slightly heavy','Uncomfortable or gassy','Need to lie down / significant discomfort'],
+            t_food_variety: ['None','1 to 3 foods','4 to 8 foods','Large list / very restricted diet']
+          };
+          const i = allOpts[k].indexOf(answers[k]);
+          if (i >= 0) total += scores[i];
+        }
+        const health = 10 - Math.round((total / 12) * 10);
+        const pct = Math.round((1 - total / 12) * 100);
+        let level, label, desc;
+        if (total <= 3) { level = 'safe'; label = 'Healthy Gut'; desc = 'Your gut seems to be in decent shape. A nutritionist can help optimise your gut microbiome for even better digestion and immunity.'; }
+        else if (total <= 7) { level = 'warn'; label = 'Gut Needs Support'; desc = 'Your symptoms suggest your gut is under stress. A targeted nutrition plan can reduce inflammation and restore balance.'; }
+        else { level = 'danger'; label = 'Significant Issues'; desc = 'Your gut health needs serious attention. A nutritionist-guided elimination and healing protocol can bring real relief.'; }
+
+        return { score: `${health}/10`, unit: 'Gut Health', pct, level, label, desc };
+      }
+    }
+  },
+
+  'Pregnancy / Postnatal': {
+    emoji: '🤰',
+    questions: [
+      { id: 'pr_stage', text: 'What stage are you in?', type: 'select', options: ['Planning to conceive', 'First trimester (0 to 12 weeks)', 'Second trimester (13 to 27 weeks)', 'Third trimester (28+ weeks)', 'Postnatal (0 to 6 months)', 'Postnatal (6+ months)'] },
+      { id: 'pr_age', text: 'Your age?', type: 'number', placeholder: 'e.g. 30' },
+      { id: 'pr_concern', text: 'Your main concern right now?', type: 'select', options: ['Healthy weight management', 'Getting proper nutrients for the baby', 'Managing nausea or food aversions', 'Gestational diabetes', 'Postpartum weight loss', 'Breastfeeding nutrition', 'Energy and recovery'] },
+      { id: 'pr_diet', text: 'Are you following any special diet?', type: 'select', options: ['No specific plan', 'Vegetarian', 'Vegan', 'Doctor-prescribed diet', 'Trying to eat healthy on my own'] },
+      { id: 'pr_supplements', text: 'Are you taking prenatal supplements?', type: 'select', options: ['Yes, prescribed by doctor', 'Yes, over-the-counter', 'Sometimes / inconsistently', 'No'] }
+    ],
+    test: {
+      title: 'Nutritional Readiness Check',
+      subtitle: 'How well are you meeting your body\'s needs right now?',
+      questions: [
+        { id: 't_iron', text: 'Do you experience fatigue, dizziness, or breathlessness?', type: 'select', options: ['Rarely', 'Sometimes', 'Often', 'Daily'] },
+        { id: 't_calcium', text: 'Do you consume dairy or calcium-rich foods daily?', type: 'select', options: ['Yes, regularly', 'Most days', 'A few times a week', 'Rarely'] },
+        { id: 't_water_pr', text: 'How much water do you drink daily?', type: 'select', options: ['3+ litres', '2 to 3 litres', '1 to 2 litres', 'Less than 1 litre'] },
+        { id: 't_meals_pr', text: 'How many balanced meals do you eat per day?', type: 'select', options: ['4 to 5 small meals (ideal)', '3 proper meals', '2 meals + snacks', '1 to 2 meals, often skipping'] }
+      ],
+      calc(answers) {
+        const scoreMap = { t_iron: [0,1,2,3], t_calcium: [0,1,2,3], t_water_pr: [0,1,2,3], t_meals_pr: [0,1,2,3] };
+        let total = 0;
+        for (const [k, scores] of Object.entries(scoreMap)) {
+          if (!answers[k]) continue;
+          const allOpts = {
+            t_iron: ['Rarely','Sometimes','Often','Daily'],
+            t_calcium: ['Yes, regularly','Most days','A few times a week','Rarely'],
+            t_water_pr: ['3+ litres','2 to 3 litres','1 to 2 litres','Less than 1 litre'],
+            t_meals_pr: ['4 to 5 small meals (ideal)','3 proper meals','2 meals + snacks','1 to 2 meals, often skipping']
+          };
+          const i = allOpts[k].indexOf(answers[k]);
+          if (i >= 0) total += scores[i];
+        }
+        const readiness = 10 - Math.round((total / 12) * 10);
+        const pct = Math.round((1 - total / 12) * 100);
+        let level, label, desc;
+        if (total <= 3) { level = 'safe'; label = 'Well Nourished'; desc = 'Your nutrition habits look solid. A nutritionist can fine-tune your plan for each stage of your journey.'; }
+        else if (total <= 7) { level = 'warn'; label = 'Gaps to Address'; desc = 'There are nutritional gaps that could affect you and your baby. A structured plan can ensure you\'re getting everything you need.'; }
+        else { level = 'danger'; label = 'Needs Attention'; desc = 'Your nutritional intake needs significant improvement. This is especially critical during this stage. Professional guidance is strongly recommended.'; }
+
+        return { score: `${readiness}/10`, unit: 'Nutrition Score', pct, level, label, desc };
+      }
+    }
+  }
+};
+
+// State
+let selectedGoal = null;
+let questionAnswers = {};
+let testAnswers = {};
+let testResult = null;
+
+// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+const SHEET_ENDPOINT = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
+
+// DOM refs
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const step3 = document.getElementById('step3');
+const step4 = document.getElementById('step4');
+const goalsEl = document.getElementById('goals');
+const nameInput = document.getElementById('nameInput');
+const phoneInput = document.getElementById('phoneInput');
+const questionsCard = document.getElementById('questionsCard');
+const testCard = document.getElementById('testCard');
+const resultArea = document.getElementById('resultArea');
+const summaryRows = document.getElementById('summaryRows');
+
+// Build goal tags
+for (const [name, data] of Object.entries(GOALS)) {
+  const tag = document.createElement('span');
+  tag.className = 'goal-tag';
+  tag.dataset.goal = name;
+  tag.textContent = `${data.emoji} ${name}`;
+  tag.addEventListener('click', () => {
+    document.querySelectorAll('.goal-tag').forEach(t => t.classList.remove('active'));
+    tag.classList.add('active');
+    selectedGoal = name;
+    checkStep1();
+  });
+  goalsEl.appendChild(tag);
+}
+
+nameInput.addEventListener('input', checkStep1);
+phoneInput.addEventListener('input', checkStep1);
+
+function checkStep1() {
+  document.getElementById('step1Next').disabled = !(nameInput.value.trim() && phoneInput.value.trim() && selectedGoal);
+}
+
+// Step navigation
+document.getElementById('step1Next').addEventListener('click', () => {
+  questionAnswers = {};
+  showStep(2);
+  buildQuestions();
+});
+
+document.getElementById('step2Back').addEventListener('click', () => showStep(1));
+document.getElementById('step2Next').addEventListener('click', () => {
+  testAnswers = {};
+  showStep(3);
+  buildTest();
+});
+
+document.getElementById('step3Back').addEventListener('click', () => showStep(2));
+document.getElementById('step3Submit').addEventListener('click', () => {
+  computeResult();
+  showStep(4);
+  buildResultView();
+});
+
+document.getElementById('sendBtn').addEventListener('click', sendWhatsApp);
+
+function showStep(n) {
+  [step1, step2, step3, step4].forEach((s, i) => {
+    s.hidden = (i + 1) !== n;
+    if ((i + 1) === n) { s.classList.remove('fade-in'); void s.offsetWidth; s.classList.add('fade-in'); }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildQuestions() {
+  const goal = GOALS[selectedGoal];
+  let html = `<div class="label">${goal.emoji} ${selectedGoal}</div>`;
+  goal.questions.forEach((q, i) => {
+    html += `<div class="section"><div class="question-text">${i + 1}. ${q.text}</div>`;
+    if (q.type === 'number' || q.type === 'text') {
+      html += `<input type="${q.type}" id="q_${q.id}" placeholder="${q.placeholder || ''}" ${q.type === 'number' ? 'inputmode="numeric"' : ''}>`;
+    } else if (q.type === 'select') {
+      html += `<div class="options-group" data-id="${q.id}">`;
+      q.options.forEach(opt => {
+        html += `<button class="option-btn" data-value="${opt}">${opt}</button>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+  questionsCard.innerHTML = html;
+
+  // Bind inputs
+  goal.questions.forEach(q => {
+    if (q.type === 'number' || q.type === 'text') {
+      const el = document.getElementById(`q_${q.id}`);
+      el.addEventListener('input', () => { questionAnswers[q.id] = el.value; checkStep2(); });
+    }
+  });
+
+  // Bind option buttons (multi-select)
+  questionsCard.querySelectorAll('.options-group').forEach(group => {
+    const id = group.dataset.id;
+    group.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        const selected = [...group.querySelectorAll('.option-btn.selected')].map(b => b.dataset.value);
+        questionAnswers[id] = selected.length === 1 ? selected[0] : selected.length > 1 ? selected.join(', ') : '';
+        checkStep2();
+      });
+    });
+  });
+}
+
+function checkStep2() {
+  const goal = GOALS[selectedGoal];
+  const allAnswered = goal.questions.every(q => {
+    const val = questionAnswers[q.id];
+    return val && val.toString().trim() !== '';
+  });
+  document.getElementById('step2Next').disabled = !allAnswered;
+}
+
+function buildTest() {
+  const test = GOALS[selectedGoal].test;
+  let html = `<div style="text-align:center;margin-bottom:16px;">
+    <div style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.15rem;font-weight:700;">${test.title}</div>
+    <div style="color:var(--fg-muted);font-size:0.85rem;margin-top:4px;">${test.subtitle}</div>
+  </div>`;
+
+  test.questions.forEach((q, i) => {
+    html += `<div class="section"><div class="question-text">${i + 1}. ${q.text}</div>`;
+    if (q.type === 'number') {
+      html += `<input type="number" id="t_${q.id}" placeholder="${q.placeholder || ''}" inputmode="numeric">`;
+    } else if (q.type === 'select') {
+      html += `<div class="options-group" data-id="${q.id}">`;
+      q.options.forEach(opt => {
+        html += `<button class="option-btn" data-value="${opt}">${opt}</button>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+  testCard.innerHTML = html;
+
+  test.questions.forEach(q => {
+    if (q.type === 'number') {
+      const el = document.getElementById(`t_${q.id}`);
+      el.addEventListener('input', () => { testAnswers[q.id] = el.value; });
+    }
+  });
+
+  testCard.querySelectorAll('.options-group').forEach(group => {
+    const id = group.dataset.id;
+    group.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        const selected = [...group.querySelectorAll('.option-btn.selected')].map(b => b.dataset.value);
+        testAnswers[id] = selected.length === 1 ? selected[0] : selected.length > 1 ? selected.join(', ') : '';
+      });
+    });
+  });
+}
+
+function computeResult() {
+  const goal = GOALS[selectedGoal];
+  testResult = goal.test.calc(testAnswers, questionAnswers);
+}
+
+function buildResultView() {
+  const r = testResult;
+  const colorVar = r.level === 'safe' ? 'var(--safe)' : r.level === 'warn' ? 'var(--warn)' : r.level === 'danger' ? 'var(--danger)' : 'var(--info)';
+
+  let resultHTML = `<div class="result-box ${r.level}">
+    <div class="result-score" style="color:${colorVar}">${r.score}</div>
+    <div class="result-label">${r.unit ? r.unit + ': ' : ''}${r.label}</div>
+    ${r.pct !== undefined ? `<div class="gauge-wrap"><div class="gauge-fill" style="width:${r.level === 'safe' ? r.pct : (r.level === 'warn' ? r.pct : r.pct)}%;background:${colorVar}"></div></div>` : ''}
+    <div class="result-desc">${r.desc}</div>
+  </div>`;
+  resultArea.innerHTML = resultHTML;
+
+  // Build summary
+  const goal = GOALS[selectedGoal];
+  let rows = `<div class="summary-row"><span class="key">Name</span><span class="val">${esc(nameInput.value.trim())}</span></div>`;
+  rows += `<div class="summary-row"><span class="key">Phone</span><span class="val">${esc(phoneInput.value.trim())}</span></div>`;
+  rows += `<div class="summary-row"><span class="key">Goal</span><span class="val">${selectedGoal}</span></div>`;
+
+  goal.questions.forEach(q => {
+    const val = questionAnswers[q.id];
+    if (val) {
+      const shortLabel = q.text.replace(/\?$/, '').replace(/^(What is |How |Your |Do you |Are you |Have you )/, '');
+      rows += `<div class="summary-row"><span class="key">${shortLabel}</span><span class="val">${esc(val.toString())}</span></div>`;
+    }
+  });
+
+  rows += `<div class="summary-row"><span class="key">${r.unit || 'Score'}</span><span class="val" style="color:${colorVar};font-weight:700">${r.score} (${r.label})</span></div>`;
+  summaryRows.innerHTML = rows;
+}
+
+function esc(s) {
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+
+function buildMessage() {
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const goal = GOALS[selectedGoal];
+  const r = testResult;
+
+  let msg = `Hi Dharmi! 👋\n\nMy name is ${name}.\nMy number: ${phone}\n`;
+  msg += `I'm looking for help with *${selectedGoal}*.\n\n`;
+
+  msg += `*My details:*\n`;
+  goal.questions.forEach(q => {
+    const val = questionAnswers[q.id];
+    if (val) {
+      const label = q.text.replace(/\?$/, '');
+      msg += `- ${label}: ${val}\n`;
+    }
+  });
+
+  msg += `\n*Assessment result:*\n`;
+  msg += `${r.unit || 'Score'}: ${r.score} (${r.label})\n`;
+  msg += `${r.desc}\n\n`;
+  msg += `I'd like to understand how your programs can help me. Could you share the details?`;
+  return msg;
+}
+
+function saveToSheet(msg) {
+  if (!SHEET_ENDPOINT || SHEET_ENDPOINT.includes('PASTE_YOUR')) return;
+  const r = testResult;
+  const payload = {
+    name: nameInput.value.trim(),
+    phone: phoneInput.value.trim(),
+    goal: selectedGoal,
+    score: r ? r.score : '',
+    resultLabel: r ? r.label : '',
+    riskLevel: r ? r.level : '',
+    questionAnswers: questionAnswers,
+    testAnswers: testAnswers,
+    message: msg
+  };
+  try {
+    fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
+}
+
+function sendWhatsApp() {
+  const msg = buildMessage();
+  saveToSheet(msg);
+  const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+  const win = window.open(url, '_blank');
+  if (!win) window.location.href = url;
+}
+</script>
