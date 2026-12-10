@@ -16,7 +16,11 @@ const SHEET_NAME = 'Leads';
 
 function doPost(e) {
   try {
-    const data = JSON.parse(e.postData.contents);
+    let raw = e.postData.contents;
+    if (e.parameter && e.parameter.payload) {
+      raw = e.parameter.payload;
+    }
+    const data = JSON.parse(raw);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     let sheet = ss.getSheetByName(SHEET_NAME);
 
